@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morepork</title>
+<style>
+  :root { --bg:#111; --panel:#1b1b1b; --ink:#ddd; --dim:#888; --line:#2c2c2c;
+          --green:#3ddc5a; --amber:#ffb020; --red:#ff3b30; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.4 -apple-system, system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  h1 { font-size:17px; margin:0; }
+  .dim { color:var(--dim); font-size:13px; }
+  .led { font:700 min(26vw,160px)/1 ui-monospace, "SF Mono", Menlo, monospace;
+         text-align:center; padding:24px 0 8px; letter-spacing:.04em; }
+  .led.green { color:var(--green); } .led.amber { color:var(--amber); } .led.red { color:var(--red); }
+  .led.off { color:#333; }
+  .state { text-align:center; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  button, select, input { font:inherit; color:var(--ink); background:var(--panel);
+         border:1px solid var(--line); border-radius:6px; padding:8px 12px; }
+  button { cursor:pointer; } button:active { background:#2a2a2a; }
+  button.go { border-color:var(--green); } button.stop { border-color:var(--red); }
+  input[type=number] { width:5.5em; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+            padding:12px; margin:12px 0; }
+  h2 { font-size:14px; margin:0 0 8px; color:var(--dim); font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+  .bad { color:var(--red); } .ok { color:var(--green); }
+  code { font-family:ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="host">Morepork</h1>
+    <span class="dim" id="conn">connecting…</span>
+  </header>
+
+  <div class="led off" id="led">--:--</div>
+  <div class="state dim" id="state">&nbsp;</div>
+
+  <div class="row">
+    <button class="go" data-cmd="toggle">Go / Pause</button>
+    <button class="stop" data-cmd="reset">Reset</button>
+    <button data-jog="-60000">−1 min</button>
+    <button data-jog="60000">+1 min</button>
+    <button data-cmd="flash">Flash</button>
+  </div>
+
+  <section>
+    <h2>Timer</h2>
+    <div class="row">
+      <label>Duration <input id="dur" type="number" min="0" max="99" value="10"> min</label>
+      <button id="setdur">Set</button>
+      <select id="dir"><option value="down">Count down</option><option value="up">Count up</option></select>
+    </div>
+    <div class="row">
+      <label>Amber at <input id="amber" type="number" min="0" step="0.5" value="3"> min</label>
+      <label>Red at <input id="red" type="number" min="0" step="0.5" value="1"> min</label>
+      <label><input id="pastzero" type="checkbox" checked> Count past zero</label>
+      <button id="setcfg">Apply</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Outputs</h2>
+    <table>
+      <thead><tr><th></th><th>Source</th><th>Power</th><th>Sending</th><th>Current</th></tr></thead>
+      <tbody id="outs"></tbody>
+    </table>
+    <p class="dim" id="vin"></p>
+  </section>
+
+  <section>
+    <h2>Setup</h2>
+    <div class="row">
+      <button id="ident">Identify: show my IP on the displays</button>
+    </div>
+    <div class="row">
+      <input id="ssid" placeholder="Wi-Fi network">
+      <input id="pass" type="password" placeholder="Password">
+      <button id="setwifi">Join</button>
+    </div>
+    <p class="dim" id="net"></p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const SOURCES = ["timer", "clock", "xlr_in", "udp_in", "off"];
+let ws, last;
+
+function send(cmd) {
+  const body = JSON.stringify(cmd);
+  if (ws && ws.readyState === 1) ws.send(body);
+  else fetch("/api/cmd", { method: "POST", body }).then(() => poll());
+}
+
+function mmss(s) {
+  const neg = s < 0; s = Math.abs(s);
+  const m = Math.floor(s / 60), r = s % 60;
+  return (neg ? "-" : "") + m + ":" + String(r).padStart(2, "0");
+}
+
+function render(st) {
+  last = st;
+  $("host").textContent = st.net.hostname || "Morepork";
+  const t = st.timer;
+  const led = $("led");
+  led.textContent = mmss(t.display_s);
+  led.className = "led " + t.colour;
+  $("state").textContent = t.state + (t.over ? " · over" : "") + " · " + t.direction;
+
+  const outs = $("outs");
+  outs.innerHTML = "";
+  st.outputs.forEach((o, i) => {
+    const tr = document.createElement("tr");
+    const opts = SOURCES.map(s => `<option${s === o.source ? " selected" : ""}>${s}</option>`).join("");
+    const pw = o.fault ? '<span class="bad">fault</span>'
+             : o.powered ? '<span class="ok">on</span>' : (o.want_power ? "waiting" : "off");
+    tr.innerHTML = `<th>${"AB"[i]}</th>
+      <td><select data-out="${i}">${opts}</select></td>
+      <td>${pw} <button data-power="${i}">${o.want_power ? "Off" : "On"}</button></td>
+      <td><code>${o.frame}</code></td>
+      <td>${o.current_ma < 0 ? "—" : o.current_ma + " mA"}</td>`;
+    outs.appendChild(tr);
+  });
+  $("vin").innerHTML = st.vin_ok ? `Supply ${(st.vin_mv / 1000).toFixed(1)} V`
+    : `<span class="bad">Supply ${(st.vin_mv / 1000).toFixed(1)} V: outputs off (needs 12–15 V DC in, or a USB-C charger with 15 or 20 V)</span>`;
+
+  const n = st.net;
+  $("net").textContent = [
+    n.eth_ip ? "Ethernet " + n.eth_ip : (n.eth_link ? "Ethernet link, no address" : "no Ethernet"),
+    n.wifi_ip ? "Wi-Fi " + n.wifi_ip : (n.wifi_configured ? "Wi-Fi joining" : "no Wi-Fi"),
+    n.time_set ? "clock set" : "clock not set",
+  ].join(" · ");
+  $("ident").textContent = st.identify ? "Stop identify" : "Identify: show my IP on the displays";
+}
+
+function poll() { fetch("/api/state").then(r => r.json()).then(render).catch(() => {}); }
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => {
+    $("conn").textContent = "live";
+    /* The box may have no clock of its own yet: give it ours. */
+    send({ cmd: "utc_offset", s: -new Date().getTimezoneOffset() * 60 });
+  };
+  ws.onmessage = e => render(JSON.parse(e.data));
+  ws.onclose = () => { $("conn").textContent = "reconnecting…"; setTimeout(connect, 1000); };
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.cmd) send({ cmd: b.dataset.cmd, count: 3 });
+  if (b.dataset.jog) send({ cmd: "jog", ms: Number(b.dataset.jog) });
+  if (b.dataset.power) {
+    const i = Number(b.dataset.power);
+    send({ cmd: "power", out: i, on: !last.outputs[i].want_power });
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset.out !== undefined)
+    send({ cmd: "source", out: Number(e.target.dataset.out), source: e.target.value });
+});
+$("setdur").onclick = () => send({ cmd: "duration", ms: Math.round($("dur").value * 60000) });
+$("setcfg").onclick = () => send({ cmd: "config", direction: $("dir").value,
+  amber_ms: Math.round($("amber").value * 60000), red_ms: Math.round($("red").value * 60000),
+  past_zero: $("pastzero").checked });
+$("ident").onclick = () => send({ cmd: "identify", on: !(last && last.identify) });
+$("setwifi").onclick = () => send({ cmd: "wifi", ssid: $("ssid").value, password: $("pass").value });
+
+poll();
+connect();
+</script>
+</body>
+</html>

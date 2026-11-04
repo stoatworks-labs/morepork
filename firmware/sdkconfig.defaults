@@ -1,0 +1,58 @@
+# Morepork: ESP-IDF defaults (target esp32s3, ESP32-S3-WROOM-1-N16R8)
+# Regenerate sdkconfig from these: `rm sdkconfig && idf.py reconfigure`.
+# SDKCONFIG_DEFAULTS is only read while sdkconfig is being CREATED: an edit
+# here does nothing to a tree that has been built until sdkconfig is removed.
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# --- Flash, PSRAM, partitions ---
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Octal PSRAM on the N16R8 (GPIO33-37, which board.h leaves alone). It is
+# there for the roadmap's TLS + Socket.IO + BLE (docs/ROADMAP.md).
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+
+# --- Console: UART0 on J4 ---
+# The USB-C port stops being a serial port when usbnet takes the PHY, so the
+# console lives on the fitted UART header (hardware/rev-a/SCHEMATIC-PLAN.md §6).
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+
+# --- Ethernet: W5500 on SPI ---
+CONFIG_ETH_ENABLED=y
+CONFIG_ETH_USE_SPI_ETHERNET=y
+CONFIG_ETH_SPI_ETHERNET_W5500=y
+
+# --- USB network adapter (components/usbnet, from CANary) ---
+CONFIG_TINYUSB_NET_MODE_NCM=y
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="Stoatworks"
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="Morepork"
+CONFIG_TINYUSB_DESC_SERIAL_STRING="morepork"
+CONFIG_TINYUSB_NCM_OUT_NTB_BUFFS_COUNT=3
+CONFIG_TINYUSB_NCM_IN_NTB_BUFFS_COUNT=3
+# lwip's DHCP server offers its own address as DNS unless this is off, and the
+# box runs no resolver (see usbnet.c).
+CONFIG_LWIP_DHCPS_ADD_DNS=n
+
+# --- lwIP ---
+CONFIG_LWIP_SO_REUSE=y
+# Ethernet, Wi-Fi and USB netifs, httpd's 8 clients, UDP 36700, mDNS, SNTP.
+CONFIG_LWIP_MAX_SOCKETS=16
+# Cabled straight to a laptop with no DHCP server, take a 169.254 address so
+# mDNS still finds the box (docs/ROADMAP.md §1).
+CONFIG_LWIP_AUTOIP=y
+
+# --- Web UI ---
+CONFIG_HTTPD_WS_SUPPORT=y
+
+# --- Timing ---
+CONFIG_FREERTOS_HZ=1000
+
+# --- Crash diagnostics ---
+# A box under a lectern has no console attached. The panic handler writes a
+# coredump to its partition; reboot rather than halt, so the displays come back.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y

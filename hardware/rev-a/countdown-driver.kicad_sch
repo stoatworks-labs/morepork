@@ -1,0 +1,135 @@
+(kicad_sch
+	(version 20250610)
+	(generator "konnect")
+	(generator_version "10.0")
+	(uuid "e902be5a-0a6a-4749-a311-3036f84fd6a0")
+	(paper "A4")
+	(lib_symbols
+	)
+	(sheet
+    (at 25.4 50.8)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "a1cd1e01-bc38-45a9-b9c4-73c783921fb4")
+    (property "Sheetname" "Power in"
+      (at 25.4 50.165 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "power.kicad_sch"
+      (at 25.4 89.53500000000001 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "2"))
+      )
+    )
+  )
+	(sheet
+    (at 111.76 50.8)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "58d40604-9ea4-4dbd-8fb1-8cd3bca8ff6c")
+    (property "Sheetname" "Output power"
+      (at 111.76 50.165 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "efuse.kicad_sch"
+      (at 111.76 89.53500000000001 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "3"))
+      )
+    )
+  )
+	(sheet
+    (at 198.12 50.8)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "865fb7f0-6162-4664-8ad9-ff5fb5107bbd")
+    (property "Sheetname" "MCU"
+      (at 198.12 50.165 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "mcu.kicad_sch"
+      (at 198.12 89.53500000000001 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "4"))
+      )
+    )
+  )
+	(sheet
+    (at 25.4 111.76)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "ea8688e2-114e-4eb2-b47f-b4622fb12ec1")
+    (property "Sheetname" "Ethernet"
+      (at 25.4 111.125 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "ethernet.kicad_sch"
+      (at 25.4 150.495 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "5"))
+      )
+    )
+  )
+	(sheet
+    (at 111.76 111.76)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "d7cf60b6-4dc1-4d9e-b1ab-f80afde07f0d")
+    (property "Sheetname" "USB and NFC"
+      (at 111.76 111.125 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "usb_nfc.kicad_sch"
+      (at 111.76 150.495 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "6"))
+      )
+    )
+  )
+	(sheet
+    (at 198.12 111.76)
+    (size 76.2 38.1)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "3a7201dd-7460-499a-b77e-980a397306af")
+    (property "Sheetname" "XLR ports"
+      (at 198.12 111.125 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "xlr.kicad_sch"
+      (at 198.12 150.495 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "countdown-driver"
+        (path "/e902be5a-0a6a-4749-a311-3036f84fd6a0" (page "7"))
+      )
+    )
+  )
+)

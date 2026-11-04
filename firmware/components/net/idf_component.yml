@@ -1,0 +1,5 @@
+## mDNS (morepork-XXXX.local) comes from the component registry; the first
+## build on a new machine needs the network once.
+dependencies:
+  espressif/mdns: "^1.2.0"
+  idf: ">=5.3"

@@ -1,0 +1,17 @@
+(version 1)
+# Written by scripts/board_setup.py: edit it there.
+
+# Pads beside a track can't always get two thermal spokes into the outer ground
+# pours; one is enough for a 0603, a connector's ground pin or a header pin.
+(rule "Pads: one spoke is enough"
+  (condition "A.Type == 'Pad'")
+  (constraint min_resolved_spokes 1))
+
+# Written by scripts/hand/complete.py (the hand pass): edit it there.
+
+# The impedance-controlled pairs are edge-coupled microstrip, worked out with
+# no copper beside them. Keep the ground pours back, so they don't turn into
+# coplanar waveguide and pull the impedance down.
+(rule "Pairs: pours keep back"
+  (condition "(A.hasNetclass('Eth100') || A.hasNetclass('USB90')) && B.Type == 'Zone'")
+  (constraint clearance (min 0.5mm)))
